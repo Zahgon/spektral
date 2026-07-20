@@ -2,13 +2,6 @@ import numpy as np
 
 
 class Constant:
-    """
-    Concatenates a constant value to the node attributes.
-
-    **Arguments**
-
-    - `value`: the value to concatenate to the node attributes.
-    """
 
     def __init__(self, value):
         self.value = value

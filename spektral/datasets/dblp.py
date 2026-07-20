@@ -15,16 +15,6 @@ from spektral.utils import label_to_one_hot
 
 
 class DBLP(Dataset):
-    """
-    A subset of the DBLP computer science bibliography website,
-    as collected in the
-    [Fu et al. (2020)](https://arxiv.org/abs/2002.01680) paper.
-
-    **Arguments**
-
-    - `normalize_x`: if True, normalize the features.
-    - `dtype`: numpy dtype of graph data.
-    """
 
     def __init__(self, normalize_x=False, dtype=np.float32, **kwargs):
         self.dtype = dtype
@@ -35,11 +25,10 @@ class DBLP(Dataset):
 
     @property
     def path(self):
-        return osp.join(DATASET_FOLDER, "Citation", "dblp")
+        pass
 
     def download(self):
-        print("Downloading DBLP dataset.")
-        _download_url(self.url, self.path)
+        pass
 
     def read(self):
         f = np.load(osp.join(self.path, "dblp.npz"))

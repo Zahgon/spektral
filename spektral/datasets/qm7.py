@@ -10,18 +10,6 @@ from spektral.utils import sparse
 
 
 class QM7(Dataset):
-    """
-    The QM7b dataset of molecules from the paper:
-
-    > [MoleculeNet: A Benchmark for Molecular Machine Learning](https://arxiv.org/abs/1703.00564)<br>
-    > Zhenqin Wu et al.
-
-    The dataset has no node features.
-    Edges and edge features are obtained from the Coulomb matrices of the
-    molecules.
-
-    Each graph has a 14-dimensional label for regression.
-    """
 
     url = "http://deepchem.io.s3-website-us-west-1.amazonaws.com/datasets/qm7b.mat"
 
@@ -29,13 +17,7 @@ class QM7(Dataset):
         super().__init__(**kwargs)
 
     def download(self):
-        get_file(
-            "qm7b.mat",
-            self.url,
-            extract=True,
-            cache_dir=self.path,
-            cache_subdir=self.path,
-        )
+        pass
 
     def read(self):
         print("Loading QM7 dataset.")

@@ -62,26 +62,8 @@ def label_to_one_hot(x, labels):
 
 
 def _flatten_list_gen(alist):
-    """
-    Performs a depth-first visit of an arbitrarily nested list and yields its
-    element in order.
-    :param alist: a list or np.array (with at least one dimension),
-                  arbitrarily nested.
-    """
-    for item in alist:
-        if isinstance(item, (list, tuple, np.ndarray)):
-            for i in _flatten_list_gen(item):
-                yield i
-        else:
-            yield item
+    pass
 
 
 def flatten_list(alist):
-    """
-    Flattens an arbitrarily nested list to 1D.
-    :param alist: a list or np.array (with at least one dimension),
-                  arbitrarily nested.
-    :return: a 1D Python list with the flattened elements as returned by a
-             depth-first search.
-    """
-    return list(_flatten_list_gen(alist))
+    pass

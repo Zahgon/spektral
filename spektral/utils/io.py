@@ -26,12 +26,7 @@ def load_binary(filename):
 
 
 def dump_binary(obj, filename):
-    """
-    Pickles and saves an object to file.
-    :param obj: the object to save
-    :param filename: a string or file-like object
-    """
-    joblib.dump(obj, filename)
+    pass
 
 
 def load_csv(filename, **kwargs):
@@ -44,90 +39,23 @@ def load_csv(filename, **kwargs):
 
 
 def dump_csv(df, filename, convert=False, **kwargs):
-    """
-    Dumps a pd.DataFrame to csv.
-    :param df: the pd.DataFrame to save or equivalent object
-    :param filename: a string or file-like object
-    :param convert: whether to attempt to convert the given object to
-    pd.DataFrame before saving the csv.
-    """
-    if convert:
-        df = pd.DataFrame(df)
-    assert hasattr(df, "to_csv"), (
-        "Trying to dump object of class {} to csv while pd.DataFrame is "
-        "expected. To attempt automatic conversion, set "
-        "convert=True.".format(df.__class__)
-    )
-    df.to_csv(filename, **kwargs)
+    pass
 
 
 def load_dot(filename, force_graph=True):
-    """
-    Loads a graph saved in .dot format.
-    :param filename: a string or file-like object
-    :param force_graph: whether to force a conversion to nx.Graph after loading.
-    This may be useful in the case of .dot files being loaded as nx.MultiGraph.
-    :return: the loaded graph
-    """
-    output = nx.nx_agraph.read_dot(filename)
-    if force_graph:
-        output = nx.Graph(output)
-
-    for elem in output.nodes().values():
-        for k, v in elem.items():
-            try:
-                elem[k] = ast.literal_eval(v)
-            except ValueError:
-                elem[k] = str(v)
-            except SyntaxError:
-                # Probably a numpy array
-                elem[k] = np.array(
-                    " ".join(v.lstrip("[").rstrip("]").split()).split(" ")
-                ).astype(float)
-
-    for elem in output.edges().values():
-        for k, v in elem.items():
-            try:
-                elem[k] = ast.literal_eval(v)
-            except ValueError:
-                elem[k] = str(v)
-
-    return output
+    pass
 
 
 def dump_dot(obj, filename):
-    """
-    Dumps a nx.Graph to .dot file
-    :param obj: the nx.Graph (or equivalent) to save
-    :param filename: a string or file-like object
-    """
-    nx.nx_agraph.write_dot(obj, filename)
+    pass
 
 
 def load_npy(filename):
-    """
-    Loads a file saved by np.save.
-    :param filename: a string or file-like object
-    :return: the loaded object
-    """
-    if sys.version_info[0] == 3:
-        return np.load(filename, encoding="latin1")
-    else:
-        return np.load(filename)
+    pass
 
 
 def dump_npy(obj, filename, zipped=False):
-    """
-    Saves an object to file using the numpy format.
-    :param obj: the object to save
-    :param filename: a string or file-like object
-    :param zipped: boolean, whether to save the object in the zipped format .npz
-    rather than .npy
-    """
-    if zipped:
-        np.savez(filename, obj)
-    else:
-        np.save(filename, obj)
+    pass
 
 
 def load_txt(filename, **kwargs):
@@ -140,23 +68,16 @@ def load_txt(filename, **kwargs):
 
 
 def dump_txt(obj, filename, **kwargs):
-    """
-    Saves an object to text file using np.savetxt.
-    :param obj: the object to save
-    :param filename: a string or file-like object
-    """
-    np.savetxt(filename, obj, **kwargs)
+    pass
 
 
 def _parse_off(lines):
     n_verts, n_faces, _ = map(int, lines[0].split(" "))
 
-    # Read vertices
     verts = np.array(
         [line.strip().split(" ") for line in lines[1 : n_verts + 1]]
     ).astype(float)
 
-    # Read faces
     faces = lines[n_verts + 1 : n_verts + 1 + n_faces]
     faces = [list(map(int, f.split(" "))) for f in faces]
     triangles = np.array(list(filter(lambda f: len(f) == 4, faces))).astype(int)
@@ -190,42 +111,6 @@ def load_off(filename):
     return Graph(x=x, a=adj)
 
 
-# Reference for implementation:
-# # http://www.nonlinear.com/progenesis/sdf-studio/v0.9/faq/sdf-file-format-guidance.aspx
-#
-# While parsing the SDF file, molecules are stored in a dictionary like this:
-#
-# {'atoms': [{'atomic_num': 7,
-#             'charge': 0,
-#             'coords': array([-0.0299,  1.2183,  0.2994]),
-#             'index': 0,
-#             'info': array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-#             'iso': 0},
-#            ...,
-#            {'atomic_num': 1,
-#             'charge': 0,
-#             'coords': array([ 0.6896, -2.3002, -0.1042]),
-#             'index': 14,
-#             'info': array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-#             'iso': 0}],
-#  'bonds': [{'end_atom': 13,
-#             'info': array([0, 0, 0]),
-#             'start_atom': 4,
-#             'stereo': 0,
-#             'type': 1},
-#            ...,
-#            {'end_atom': 8,
-#             'info': array([0, 0, 0]),
-#             'start_atom': 7,
-#             'stereo': 0,
-#             'type': 3}],
-#  'comment': '',
-#  'data': [''],
-#  'details': '-OEChem-03231823253D',
-#  'n_atoms': 15,
-#  'n_bonds': 15,
-#  'name': 'gdb_54964',
-#  'properties': []}
 HEADER_SIZE = 3
 NUM_TO_SYMBOL = {
     1: "H",
@@ -362,10 +247,6 @@ def _parse_header(sdf):
 
 
 def _parse_counts_line(sdf):
-    # 12 fields
-    # First 11 are 3 characters long
-    # Last one is 6 characters long
-    # First two give the number of atoms and bonds
 
     values = sdf[HEADER_SIZE]
     n_atoms = int(values[:3])
@@ -375,14 +256,6 @@ def _parse_counts_line(sdf):
 
 
 def _parse_atoms_block(sdf, n_atoms):
-    # The first three fields, 10 characters long each, describe the atom's
-    # position in the X, Y, and Z dimensions.
-    # After that there is a space, and three characters for an atomic symbol.
-    # After the symbol, there are two characters for the mass difference from
-    # the monoisotope.
-    # Next you have three characters for the charge.
-    # There are ten more fields with three characters each, but these are all
-    # rarely used.
 
     start = HEADER_SIZE + 1  # Add 1 for counts line
     stop = start + n_atoms
@@ -409,11 +282,6 @@ def _parse_atoms_block(sdf, n_atoms):
 
 
 def _parse_bonds_block(sdf, n_atoms, n_bonds):
-    # The first two fields are the indexes of the atoms included in this bond
-    # (starting from 1). The third field defines the type of bond, and the
-    # fourth the stereoscopy of the bond.
-    # There are a further three fields, with 3 characters each, but these are
-    # rarely used and can be left blank.
 
     start = HEADER_SIZE + n_atoms + 1  # Add 1 for counts line
     stop = start + n_bonds
@@ -439,9 +307,6 @@ def _parse_bonds_block(sdf, n_atoms, n_bonds):
 
 
 def _parse_properties(sdf, n_atoms, n_bonds):
-    # TODO This just returns a list of properties.
-    # See https://docs.chemaxon.com/display/docs/MDL+MOLfiles%2C+RGfiles%2C+SDfiles%2C+Rxnfiles%2C+RDfiles+formats
-    # for documentation.
 
     start = HEADER_SIZE + n_atoms + n_bonds + 1  # Add 1 for counts line
     stop = sdf.index("M  END")
@@ -450,7 +315,6 @@ def _parse_properties(sdf, n_atoms, n_bonds):
 
 
 def _parse_data_fields(sdf):
-    # TODO This just returns a list of data fields.
 
     start = sdf.index("M  END") + 1
 

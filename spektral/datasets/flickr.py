@@ -12,15 +12,6 @@ from spektral.utils import label_to_one_hot
 
 
 class Flickr(Dataset):
-    """
-    The Flickr dataset from the [Zeng at al. (2019)](https://arxiv.org/abs/1907.04931) paper,
-    containing descriptions and common properties of images.
-
-    **Arguments**
-
-    - `normalize_x`: if True, normalize the features.
-    - `dtype`: numpy dtype of graph data.
-    """
 
     url = "https://docs.google.com/uc?export=download&id={}&confirm=t"
 
@@ -35,18 +26,7 @@ class Flickr(Dataset):
         super().__init__(**kwargs)
 
     def download(self):
-        print("Downloading Flickr dataset.")
-        file_path = _download_url(self.url.format(self.adj_full_id), self.path)
-        os.rename(file_path, osp.join(self.path, "adj_full.npz"))
-
-        file_path = _download_url(self.url.format(self.feats_id), self.path)
-        os.rename(file_path, osp.join(self.path, "feats.npy"))
-
-        file_path = _download_url(self.url.format(self.class_map_id), self.path)
-        os.rename(file_path, osp.join(self.path, "class_map.json"))
-
-        file_path = _download_url(self.url.format(self.role_id), self.path)
-        os.rename(file_path, osp.join(self.path, "role.json"))
+        pass
 
     def read(self):
         f = np.load(osp.join(self.path, "adj_full.npz"))

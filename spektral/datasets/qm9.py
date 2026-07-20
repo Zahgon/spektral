@@ -15,32 +15,6 @@ BOND_TYPES = [1, 2, 3, 4]
 
 
 class QM9(Dataset):
-    """
-    The QM9 chemical data set of small molecules.
-
-    In this dataset, nodes represent atoms and edges represent chemical bonds.
-    There are 5 possible atom types (H, C, N, O, F) and 4 bond types (single,
-    double, triple, aromatic).
-
-    Node features represent the chemical properties of each atom and include:
-
-    - The atomic number, one-hot encoded;
-    - The atom's position in the X, Y, and Z dimensions;
-    - The atomic charge;
-    - The mass difference from the monoisotope;
-
-    The edge features represent the type of chemical bond between two atoms,
-    one-hot encoded.
-
-    Each graph has an 19-dimensional label for regression.
-
-    **Arguments**
-
-    - `amount`: int, load this many molecules instead of the full dataset
-    (useful for debugging).
-    - `n_jobs`: number of CPU cores to use for reading the data (-1, to use all
-    available cores).
-    """
 
     url = "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/gdb9.tar.gz"
 
@@ -50,14 +24,7 @@ class QM9(Dataset):
         super().__init__(**kwargs)
 
     def download(self):
-        get_file(
-            "qm9.tar.gz",
-            self.url,
-            extract=True,
-            cache_dir=self.path,
-            cache_subdir=self.path,
-        )
-        os.remove(osp.join(self.path, "qm9.tar.gz"))
+        pass
 
     def read(self):
         print("Loading QM9 dataset.")
@@ -65,16 +32,13 @@ class QM9(Dataset):
         data = load_sdf(sdf_file, amount=self.amount)  # Internal SDF format
 
         def read_mol(mol):
-            x = np.array([atom_to_feature(atom) for atom in mol["atoms"]])
-            a, e = mol_to_adj(mol)
-            return x, a, e
+            pass
 
         data = Parallel(n_jobs=self.n_jobs)(
             delayed(read_mol)(mol) for mol in tqdm(data, ncols=80)
         )
         x_list, a_list, e_list = list(zip(*data))
 
-        # Load labels
         labels_file = osp.join(self.path, "gdb9.sdf.csv")
         labels = load_csv(labels_file)
         labels = labels.set_index("mol_id").values

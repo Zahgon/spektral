@@ -6,46 +6,6 @@ from spektral.utils import normalized_adjacency
 
 
 class TAGConv(MessagePassing):
-    r"""
-    A Topology Adaptive Graph Convolutional layer (TAG) from the paper
-
-    > [Topology Adaptive Graph Convolutional Networks](https://arxiv.org/abs/1710.10370)<br>
-    > Jian Du et al.
-
-    **Mode**: single, disjoint, mixed.
-
-    **This layer expects a sparse adjacency matrix.**
-
-    This layer computes:
-    $$
-        \Z = \sum\limits_{k=0}^{K} \D^{-1/2}\A^k\D^{-1/2}\X\W^{(k)}
-    $$
-
-    **Input**
-
-    - Node features of shape `(n_nodes, n_node_features)`;
-    - Binary adjacency matrix of shape `(n_nodes, n_nodes)`.
-
-    **Output**
-
-    - Node features with the same shape of the input, but the last dimension
-    changed to `channels`.
-
-    **Arguments**
-
-    - `channels`: integer, number of output channels;
-    - `K`: the order of the layer (i.e., the layer will consider a K-hop
-    neighbourhood for each node);
-    - `activation`: activation function;
-    - `use_bias`: bool, add a bias vector to the output;
-    - `kernel_initializer`: initializer for the weights;
-    - `bias_initializer`: initializer for the bias vector;
-    - `kernel_regularizer`: regularization applied to the weights;
-    - `bias_regularizer`: regularization applied to the bias vector;
-    - `activity_regularizer`: regularization applied to the output;
-    - `kernel_constraint`: constraint applied to the weights;
-    - `bias_constraint`: constraint applied to the bias vector.
-    """
 
     def __init__(
         self,
@@ -92,29 +52,17 @@ class TAGConv(MessagePassing):
         )
 
     def build(self, input_shape):
-        assert len(input_shape) >= 2
-        self.built = True
+        pass
 
     def call(self, inputs, **kwargs):
-        x, a, _ = self.get_inputs(inputs)
-        edge_weight = a.values
-
-        output = [x]
-        for _ in range(self.K):
-            output.append(self.propagate(x, a, edge_weight=edge_weight))
-        output = K.concatenate(output)
-
-        return self.linear(output)
+        pass
 
     def message(self, x, edge_weight=None):
-        x_j = self.get_sources(x)
-        return edge_weight[:, None] * x_j
+        pass
 
     @property
     def config(self):
-        return {
-            "channels": self.channels,
-        }
+        pass
 
     @staticmethod
     def preprocess(a):

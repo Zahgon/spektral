@@ -5,14 +5,6 @@ from spektral.utils import sparse
 
 
 class OGB(Dataset):
-    """
-    Wrapper for datasets from the [Open Graph Benchmark (OGB)](https://ogb.stanford.edu/).
-
-    **Arguments**
-
-    - `dataset`: an OGB library-agnostic dataset.
-
-    """
 
     def __init__(self, dataset, **kwargs):
         self.dataset = dataset
@@ -22,7 +14,6 @@ class OGB(Dataset):
         if len(self.dataset) > 1:
             return [Graph(*_elem_to_numpy(elem)) for elem in self.dataset]
         else:
-            # OGB crashed if we try to iterate over a NodePropPredDataset
             return [Graph(*_elem_to_numpy(self.dataset[0]))]
 
 

@@ -14,41 +14,6 @@ from spektral.utils import io, sparse
 
 
 class TUDataset(Dataset):
-    """
-    The Benchmark Data Sets for Graph Kernels from TU Dortmund
-    ([link](https://chrsmrrs.github.io/datasets/docs/datasets/)).
-
-    Node features are computed by concatenating the following features for
-    each node:
-
-    - node attributes, if available;
-    - node labels, if available, one-hot encoded.
-
-    Some datasets might not have node features at all. In this case, attempting
-    to use the dataset with a Loader will result in a crash. You can create
-    node features using some of the transforms available in `spektral.transforms`
-    or you can define your own features by accessing the individual samples in
-    the `graph` attribute of the dataset (which is a list of `Graph` objects).
-
-    Edge features are computed by concatenating the following features for
-    each node:
-
-    - edge attributes, if available;
-    - edge labels, if available, one-hot encoded.
-
-    Graph labels are provided for each dataset.
-
-    Specific details about each individual dataset can be found in
-    `~/spektral/datasets/TUDataset/<dataset name>/README.md`, after the dataset
-    has been downloaded locally (datasets are downloaded automatically upon
-    calling `TUDataset('<dataset name>')` the first time).
-
-    **Arguments**
-
-    - `name`: str, name of the dataset to load (see `TUD.available_datasets`).
-    - `clean`: if `True`, rload a version of the dataset with no isomorphic
-               graphs.
-    """
 
     url = "https://www.chrsmrrs.com/graphkerneldatasets"
     url_clean = (
@@ -67,23 +32,10 @@ class TUDataset(Dataset):
 
     @property
     def path(self):
-        return osp.join(super().path, self.name + ("_clean" if self.clean else ""))
+        pass
 
     def download(self):
-        print(
-            "Downloading {} dataset{}.".format(
-                self.name, " (clean)" if self.clean else ""
-            )
-        )
-        url = "{}/{}.zip".format(self.url_clean if self.clean else self.url, self.name)
-        download_file(url, self.path, self.name + ".zip")
-
-        # Datasets are zipped in a folder: unpack them
-        parent = self.path
-        subfolder = osp.join(self.path, self.name)
-        for filename in os.listdir(subfolder):
-            shutil.move(osp.join(subfolder, filename), osp.join(parent, filename))
-        os.rmdir(subfolder)
+        pass
 
     def read(self):
         fname_template = osp.join(self.path, "{}_{{}}.txt".format(self.name))
@@ -92,26 +44,21 @@ class TUDataset(Dataset):
             for f in glob.glob(fname_template.format("*"))
         ]
 
-        # Batch index
         node_batch_index = (
             io.load_txt(fname_template.format("graph_indicator")).astype(int) - 1
         )
         n_nodes = np.bincount(node_batch_index)
         n_nodes_cum = np.concatenate(([0], np.cumsum(n_nodes)[:-1]))
 
-        # Read edge lists
         edges = io.load_txt(fname_template.format("A"), delimiter=",").astype(int) - 1
-        # Remove duplicates and self-loops from edges
         _, mask = np.unique(edges, axis=0, return_index=True)
         mask = mask[edges[mask, 0] != edges[mask, 1]]
         edges = edges[mask]
-        # Split edges into separate edge lists
         edge_batch_idx = node_batch_index[edges[:, 0]]
         n_edges = np.bincount(edge_batch_idx)
         n_edges_cum = np.cumsum(n_edges[:-1])
         el_list = np.split(edges - n_nodes_cum[edge_batch_idx, None], n_edges_cum)
 
-        # Node features
         x_list = []
         if "node_attributes" in available:
             x_attr = io.load_txt(
@@ -139,7 +86,6 @@ class TUDataset(Dataset):
             )
             x_list = [None] * len(n_nodes)
 
-        # Edge features
         e_list = []
         if "edge_attributes" in available:
             e_attr = io.load_txt(fname_template.format("edge_attributes"))
@@ -164,8 +110,6 @@ class TUDataset(Dataset):
             e_available = False
             e_list = [None] * len(n_nodes)
 
-        # Create sparse adjacency matrices and re-sort edge attributes in lexicographic
-        # order
         a_e_list = [
             sparse.edge_index_to_matrix(
                 edge_index=el,
@@ -180,7 +124,6 @@ class TUDataset(Dataset):
         else:
             a_list = a_e_list
 
-        # Labels
         if "graph_attributes" in available:
             labels = io.load_txt(fname_template.format("graph_attributes"))
         elif "graph_labels" in available:
@@ -189,7 +132,6 @@ class TUDataset(Dataset):
         else:
             raise ValueError("No labels available for dataset {}".format(self.name))
 
-        # Convert to Graph
         print("Successfully loaded {}.".format(self.name))
         return [
             Graph(x=x, a=a, e=e, y=y)
@@ -198,17 +140,7 @@ class TUDataset(Dataset):
 
     @staticmethod
     def available_datasets():
-        url = "https://chrsmrrs.github.io/datasets/docs/datasets/"
-        try:
-            tables = pd.read_html(url)
-            names = []
-            for table in tables:
-                names.extend(table.Name[1:].values.tolist())
-            return names
-        except URLError:
-            # No internet, don't panic
-            print("Could not read URL {}".format(url))
-            return []
+        pass
 
 
 def _normalize(x, norm=None):

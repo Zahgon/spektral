@@ -12,28 +12,6 @@ from spektral.utils import load_off, one_hot
 
 
 class ModelNet(Dataset):
-    """
-    The ModelNet10 and ModelNet40 CAD models datasets from the paper:
-
-    > [3D ShapeNets: A Deep Representation for Volumetric Shapes](https://arxiv.org/abs/1406.5670)<br>
-    > Zhirong Wu et al.
-
-    Each graph represents a CAD model belonging to one of 10 (or 40) categories.
-
-    The models are polygon meshes: the node attributes are the 3d coordinates
-    of the vertices, and edges are computed from each face. Duplicate edges are
-    ignored and the adjacency matrix is binary.
-
-    The dataset are pre-split into training and test sets: the `test` flag
-    controls which split is loaded.
-
-    **Arguments**
-
-    - `name`: name of the dataset to load ('10' or '40');
-    - `test`: if True, load the test set instead of the training set.
-    - `n_jobs`: number of CPU cores to use for reading the data (-1, to use all
-    available cores)
-    """
 
     url = {
         "10": "http://vision.princeton.edu/projects/2014/3DShapeNets/ModelNet10.zip",
@@ -53,7 +31,7 @@ class ModelNet(Dataset):
 
     @property
     def path(self):
-        return osp.join(super().path, self.name)
+        pass
 
     def read(self):
         folders = glob(osp.join(self.path, "*", ""))
@@ -80,18 +58,8 @@ class ModelNet(Dataset):
         return output
 
     def download(self):
-        print("Downloading ModelNet{} dataset.".format(self.name))
-        url = self.url[self.name]
-        download_file(url, self.path, "ModelNet" + self.name + ".zip")
-
-        # Datasets are zipped in a folder: unpack them
-        parent = self.path
-        subfolder = osp.join(self.path, "ModelNet" + self.name)
-        for filename in os.listdir(subfolder):
-            shutil.move(osp.join(subfolder, filename), osp.join(parent, filename))
-        os.rmdir(subfolder)
-        shutil.rmtree(osp.join(self.path, "__MACOSX"), ignore_errors=True)
+        pass
 
     @staticmethod
     def available_datasets():
-        return ["10", "40"]
+        pass

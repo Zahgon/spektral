@@ -3,10 +3,6 @@ import numpy as np
 
 
 class ClusteringCoeff:
-    """
-    Concatenates to each node attribute the clustering coefficient of the
-    corresponding node.
-    """
 
     def __call__(self, graph):
         if "a" not in graph:
